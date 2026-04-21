@@ -62,6 +62,20 @@ Depending on the transfer protocol required, specify the argument `--transport`,
 
 More options are available, e.g. the selection of which toolgroup to launch. Use the `--help` argument to inspect all the CLI options.
 
+### Allowing non-localhost clients (HTTP transports)
+
+When the server is bound to a non-localhost interface (e.g. `--host 0.0.0.0` inside a container), the MCP SDK's DNS-rebinding protection will reject requests whose `Host` header is not on its built-in allowlist (`localhost`, `127.0.0.1`, `[::1]`), returning HTTP `421 Invalid Host header`.
+
+Configure the allowlist at startup via environment variables:
+
+| Variable | Description |
+| --- | --- |
+| `DOCLING_MCP_ALLOWED_HOSTS` | Comma-separated list of allowed `Host` header values, e.g. `localhost:8000,10.0.0.5:8000,docling.internal:*`. The SDK supports `host:*` wildcard ports. |
+| `DOCLING_MCP_ALLOWED_ORIGINS` | Comma-separated list of allowed `Origin` header values (only relevant for browser clients). |
+| `DOCLING_MCP_DISABLE_DNS_REBINDING_PROTECTION` | Set to `1`/`true`/`yes`/`on` to disable DNS-rebinding protection entirely. Only use on trusted networks. |
+
+With none of these set, behavior is unchanged from the SDK default (localhost-only allowlist is auto-enabled).
+
 For developing the MCP tools further, please refer to the [docs/development.md](docs/development.md) page for instructions.
 
 ## Integration with MCP clients
